@@ -698,7 +698,7 @@ dash.calc('logs',{inputs:['sup_live','walk_live','history'],title:'All temp logs
   const iso=dt=>dt.getUTCFullYear()+'-'+pad(dt.getUTCMonth()+1)+'-'+pad(dt.getUTCDate());
   const num=v=>{const m=String(v||'').match(/-?\d+(\.\d+)?/);return m?+m[0]:null;};
   const floor=s=>{const m=String(s||'').match(/\b([1-4])\d\d/);return m?{1:'100',2:'200',3:'300',4:'400'}[m[1]]:'Other';};
-  const sno=s=>{const m=String(s||'').match(/\b[1-4]\d\d[A-Za-z]?\b/);return m?m[0].toUpperCase():'';};
+  const sno=s=>{const t=String(s||'').trim();const x=t.match(/\b([1-4]\d\d)\s([A-Za-z])$/);if(x)return (x[1]+x[2]).toUpperCase();const m=t.match(/\b[1-4]\d\d[A-Za-z]?\b/);return m?m[0].toUpperCase():'';};
   const out=[];
   const add=(dt,stand,form,by,item,rd,issues)=>{const ev=iso(new Date(dt.getTime()-4*3600e3));const bad=rd.filter(z=>z[2]);const h=dt.getUTCHours();
    out.push({id:dt.toISOString().slice(0,16)+'|'+String(stand).trim()+'|'+form[0],event_date:ev,game:EV[ev]||ev,date:iso(dt),time:((h%12)||12)+':'+pad(dt.getUTCMinutes())+(h<12?' AM':' PM'),hour:pad(h),ts:dt.toISOString().slice(0,16),
@@ -759,7 +759,7 @@ dash.calc('closeout',{inputs:['close_live'],title:'Stand close-out inspections (
   const SF=['All units closed, in temp','Equipment off','No slip hazards','No pests','Sensors online, no alerts','Food license posted'];const pad=n=>String(n).padStart(2,'0');const out=[];
   closeLive.forEach(x=>{const m=String(x.c0).match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)/);if(!m)return;const dt=new Date(Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]));const ev=new Date(dt.getTime()-4*3600e3);const iso=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
    const st=String(x.c79||x.c3||x.c4||'').trim();const c=[];for(let i=0;i<25;i++)c.push(String(x['c'+(184+i)]||'').trim());const s=[];for(let i=0;i<6;i++)s.push(String(x['c'+(209+i)]||'').trim());
-   const p=c.filter(v=>v==='Pass').length,f=c.filter(v=>v==='Fail').length;const sn=st.match(/\b[1-4]\d\d[A-Za-z]?\b/);const h=dt.getUTCHours();
+   const p=c.filter(v=>v==='Pass').length,f=c.filter(v=>v==='Fail').length;const sn=(st.trim().match(/\b[1-4]\d\d\s?[A-Za-z]$/)||st.match(/\b[1-4]\d\d[A-Za-z]?\b/));if(sn)sn[0]=sn[0].replace(/\s/g,'');const h=dt.getUTCHours();
    const fails=CL.filter((l,i)=>c[i]==='Fail').concat(SF.filter((l,i)=>s[i]==='No').map(l=>'Safety: '+l));
    out.push({id:dt.toISOString().slice(0,16)+'|'+st,event_date:iso(ev),date:iso(dt),time:((h%12)||12)+':'+pad(dt.getUTCMinutes())+(h<12?' AM':' PM'),ts:dt.toISOString().slice(0,16),stand:st,stand_no:sn?sn[0].toUpperCase():'',floor:sn?{1:'100',2:'200',3:'300',4:'400'}[sn[0][0]]:'Other',supervisor:String(x.c5||'').trim(),
     pass:p,fail:f,na:c.filter(v=>v==='N/A').length,pct:p+f?Math.round(p/(p+f)*100):0,safety_no:s.filter(v=>v==='No').length,fails:fails.join('; '),standard:String(x.c73||'').startsWith('Yes')?'Yes':'No',zones_failed:String(x.c74||'').trim(),broken:String(x.c70||'').startsWith('Yes')?String(x.c71||'').trim():'',weekday:String(x.c75||'').startsWith('Yes')?'Yes':'No',
