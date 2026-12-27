@@ -1,0 +1,35 @@
+.cc:has(#fin-tab:not([hidden])) :is(#kpis,#kpd,.cc-alarm,#detail){display:none}
+.cc .fn-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+@container (max-width:760px){.cc .fn-kpi{grid-template-columns:1fr 1fr}}
+.cc .fn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@container (max-width:760px){.cc .fn-grid{grid-template-columns:1fr}}
+.cc .fn-flow{display:flex;gap:10px;align-items:stretch;height:180px;padding-top:6px}
+.cc .fn-fc{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.cc .fn-up,.cc .fn-dn{flex:1;width:100%;display:flex;justify-content:center}
+.cc .fn-up{align-items:flex-end;border-bottom:1px solid var(--ln)}.cc .fn-dn{align-items:flex-start}
+.cc .fn-fc i{display:block;width:60%;max-width:34px;min-height:2px;border-radius:5px}
+.cc .fn-fc i.s{background:#273B8F}.cc:not(.lt) .fn-fc i.s{background:#8FA3FF}.cc .fn-fc i.c{background:#EC174F;opacity:.75}
+.cc .fn-fc span{font-size:11px;color:var(--mu)}
+.cc .fn-lg{display:block;font-size:11.5px;color:var(--mu);margin-top:6px}
+.cc .fn-br{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr auto;gap:10px;align-items:center;font-size:13px;padding:5px 0;color:var(--tx)}
+.cc .fn-br span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .fn-bt{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.cc .fn-bt i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#273B8F,#EC174F)}
+.cc .fn-rc{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--ln);font-size:13px;color:var(--tx)}.cc .fn-rc span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc .fn-st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cc .fn-st.draft{background:#E9ECF4;color:#5E6A88}.cc .fn-st.sent{background:#E0E7FF;color:#273B8F}.cc .fn-st.paid{background:#D3F9E5;color:#087F5B}.cc .fn-st.overdue{background:#FFE3EA;color:#B00D3A}
+.cc .fn-lines{width:100%;border-collapse:collapse;font-size:13.5px}.cc .fn-lines th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:8px;background:#1B2A66;color:#fff}
+.cc .fn-lines td{padding:6px 8px;border-top:1px solid var(--ln)}
+.cc .fn-lines select,.cc .fn-lines input,.cc .fn-pt input,.cc .fn-add input,.cc .fn-addp input{font:inherit;font-size:14px;padding:8px 9px;border-radius:8px;border:1px solid #CCD4E8;background:#fff;color:#16204A;width:100%;box-sizing:border-box}
+.cc:not(.lt) :is(.fn-lines select,.fn-lines input,.fn-pt input,.fn-add input,.fn-addp input){background:#0F1B4A;color:#fff;border-color:rgba(255,255,255,.25)}
+.cc .fn-lines td:nth-child(2){width:80px}.cc .fn-lines td:nth-child(3){width:120px}.cc .fn-lines td:nth-child(4){width:110px;font-weight:600}
+.cc .fn-pt td:nth-child(6),.cc .fn-pt td:nth-child(7){width:110px}.cc .fn-mg{font-weight:600}.cc .fn-mg.neg{color:#C8103F}
+.cc .fn-bot{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;align-items:flex-start}.cc .fn-bl{flex:1;min-width:240px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.cc .fn-bl label:last-child{grid-column:1/-1}
+.cc .fn-tot{width:280px;max-width:100%;font-size:14px}.cc .fn-tot div{display:flex;justify-content:space-between;padding:4px 0}.cc .fn-tot .big{border-top:2px solid currentColor;margin-top:6px;padding-top:8px;font-size:17px;font-weight:700}
+.cc .fn-ed .tk-fb{margin-top:14px}
+.cc .fn-cons{margin-top:14px;background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:14px}.cc .fn-cons h3{margin:0 0 10px;font-size:14px;color:var(--tx)}
+.cc .fn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.cc .fn-x{font:inherit;border:0;background:transparent;color:inherit;cursor:pointer;padding:0 2px}
+.cc .fn-add{display:flex;gap:8px;max-width:420px}
+.cc .fn-addp{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr auto;gap:8px}
+@container (max-width:760px){.cc .fn-addp{grid-template-columns:1fr 1fr}}
+.cc .fn-low{color:#C8103F}.cc .fn-warn{color:#B76E00}.cc:not(.lt) .fn-low{color:#FF7096}.cc:not(.lt) .fn-warn{color:#FFD43B}
+.cc .fn-pt .fn-add{max-width:180px}.cc .fn-pt .fn-add input{width:70px}
