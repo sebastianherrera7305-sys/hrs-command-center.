@@ -606,10 +606,10 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
   while(done.size<ids.length&&guard++<20){ids.forEach(id=>{if(done.has(id))return;const c=calcs[id];if(c.inputs.some(i=>calcs[i]&&!done.has(i)))return;
    const ins=c.inputs.map(get);if(ins.some(x=>x.status==='error'))state[id]={status:'error',data:[]};else if(ins.some(x=>x.status!=='ok'))state[id]={status:'loading',data:[]};
    else{try{state[id]={status:'ok',data:c.fn(...ins.map(x=>x.data))};}catch(e){errs.push('calc '+id+': '+e.message);state[id]={status:'error',data:[]};}}done.add(id);});}};
- const render=()=>{queued=false;if(!ready)return;compute();
+ const render=()=>{queued=false;if(!ready)return;compute();const __y=window.scrollY,__r=document.getElementById('dash-root');if(__r)__r.style.minHeight=__r.offsetHeight+'px';
   document.querySelectorAll('[data-draw]').forEach(el=>{if(el.hasAttribute('hidden'))return;const d=draws[el.dataset.draw];if(!d)return;
    try{if(typeof d==='function')d(el);else{if(d.mount&&!mounted.has(el))mounted.set(el,d.mount(el));if(d.update)d.update(el);}}catch(e){errs.push('draw '+el.dataset.draw+': '+e.message);console.error(el.dataset.draw,e);}});
-  on.forEach(f=>{try{f();}catch(e){errs.push('onData: '+e.message);}});};
+  on.forEach(f=>{try{f();}catch(e){errs.push('onData: '+e.message);}});if(__r)__r.style.minHeight='';if(Math.abs(window.scrollY-__y)>2)window.scrollTo(0,__y);};
  const queue=()=>{if(!queued){queued=true;requestAnimationFrame(render);}};
  const load=id=>fetch(SRC[id]+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{state[id]={status:'ok',data:d};}).catch(e=>{if(!state[id]||state[id].status!=='ok')state[id]={status:'error',data:[]};}).then(queue);
  window.dash={loader(id,def){loaders[id]=def;},calc(id,def){calcs[id]=def;},
@@ -625,7 +625,7 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
   .catch(e=>{if(!state[id]||state[id].status!=='ok')state[id]={status:'error',data:[]};}).then(queue);
  window.addEventListener('DOMContentLoaded',()=>{Object.keys(LIVE).forEach(loadLive);setInterval(()=>Object.keys(LIVE).forEach(loadLive),60000);});
  window.addEventListener('DOMContentLoaded',()=>{ready=true;const o=window.ccTab;if(o)window.ccTab=function(){const r=o.apply(this,arguments);queue();return r;};
-  Promise.all(Object.keys(SRC).map(load)).then(queue);setInterval(()=>Object.keys(SRC).forEach(load),5*60000);window.addEventListener('resize',queue);});
+  Promise.all(Object.keys(SRC).map(load)).then(queue);setInterval(()=>Object.keys(SRC).forEach(load),5*60000);let __w=window.innerWidth;window.addEventListener('resize',()=>{if(window.innerWidth!==__w){__w=window.innerWidth;queue();}});});
 })();
 </script></head>
 <body><div id="dash-root">
