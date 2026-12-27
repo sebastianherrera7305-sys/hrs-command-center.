@@ -496,6 +496,67 @@ body::before{will-change:transform;transform:translateZ(0);backface-visibility:h
 .cc .cc-dnote{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:600;line-height:1.4}
 .cc .cc-dnote.w{background:#FFF4D6;color:#6B4A00}.cc .cc-dnote.r{background:#FFE3EA;color:#8A0B30}
 #detail{scroll-margin-top:140px}
+.cc:has(#tasks-tab:not([hidden])) :is(#kpis,#kpd,.cc-alarm){display:none}
+.cc .tk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.cc .tk-vs{display:inline-flex;background:var(--p1);border:1px solid var(--ln);border-radius:10px;padding:3px}
+.cc .tk-v{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--mu);padding:7px 14px;border-radius:8px;cursor:pointer}
+.cc .tk-v.on{background:#273B8F;color:#fff}
+.cc .tk-tf{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.cc .tk-btn{font:inherit;font-size:13px;font-weight:700;border-radius:10px;border:1px solid var(--ln);background:var(--p1);color:var(--tx);padding:9px 14px;cursor:pointer}
+.cc .tk-btn.pr{background:#EC174F;border-color:#EC174F;color:#fff}.cc .tk-btn.del{color:#C8103F;margin-left:auto}
+.cc .tk-btn:focus-visible,.cc .tk-v:focus-visible,.cc .tk-add:focus-visible,.cc .tk-mv:focus-visible,.cc .tk-card:focus-visible{outline:2px solid #EC174F;outline-offset:2px}
+.cc .tk-note{font-size:12.5px;color:var(--mu);margin:0 0 14px}
+.cc .tk-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@container (max-width:760px){.cc .tk-board{grid-template-columns:1fr}}
+.cc .tk-col{background:rgba(22,32,74,.05);border:1px solid var(--ln);border-radius:14px;padding:10px;min-height:120px}
+.cc:not(.lt) .tk-col{background:rgba(255,255,255,.05)}
+.cc .tk-col.over{outline:2px dashed #EC174F;outline-offset:-4px}
+.cc .tk-ch{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+.cc .tk-ch h3{margin:0;font-size:14px;font-weight:700;color:var(--tx)}
+.cc .tk-n{font-size:12px;font-weight:700;color:var(--mu);background:var(--p1);border:1px solid var(--ln);border-radius:999px;padding:2px 9px}
+.cc .tk-cb{display:flex;flex-direction:column;gap:8px}
+.cc .tk-card{background:#fff;border:1px solid #E1E6F2;border-radius:10px;padding:10px 11px;box-shadow:0 1px 3px rgba(22,32,74,.08);cursor:pointer;color:#16204A}
+.cc .tk-card:hover{box-shadow:0 4px 12px rgba(22,32,74,.14)}.cc .tk-card.drag{opacity:.5}
+.cc:not(.lt) .tk-card{background:#1E2D6B;border-color:rgba(255,255,255,.14);color:#fff}
+.cc .tk-card.is-done h4{text-decoration:line-through;opacity:.6}
+.cc .tk-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#5E6A88}
+.cc:not(.lt) .tk-top{color:#C9D2F0}
+.cc .tk-id{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.cc .tk-ck{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font-size:10px}
+.cc .tk-ck.on{background:#0CA678;border-color:#0CA678;color:#fff}
+.cc .tk-due{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(39,59,143,.08)}
+.cc .tk-due.over{background:#FFE3EA;color:#B00D3A}
+.cc:not(.lt) .tk-due{background:rgba(255,255,255,.1)}.cc:not(.lt) .tk-due.over{background:#FF7096;color:#3A0012}
+.cc .tk-card h4{margin:6px 0 2px;font-size:14px;line-height:1.35;font-weight:600}
+.cc .tk-proj{font-size:12px;color:#5E6A88}.cc:not(.lt) .tk-proj{color:#C9D2F0}
+.cc .tk-ft{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.cc .tk-lb{font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:999px}
+.cc .tk-pr{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#FFF4D6;color:#7A5200;margin-left:4px}
+.cc .tk-pr.p3,.cc .tk-pr.p4{background:#FFE3EA;color:#B00D3A}
+.cc .tk-src{font-size:11px;color:#8590AE;margin-left:auto}
+.cc .tk-nav{display:flex;gap:6px;margin-top:8px}
+.cc .tk-mv{font:inherit;font-size:11.5px;font-weight:600;border:1px solid #D5DCEE;background:transparent;color:inherit;border-radius:7px;padding:4px 8px;cursor:pointer}
+.cc .tk-mv.nx{margin-left:auto}.cc:not(.lt) .tk-mv{border-color:rgba(255,255,255,.25)}
+.cc .tk-add{width:100%;margin-top:8px;font:inherit;font-size:13px;font-weight:600;text-align:left;border:0;background:transparent;color:var(--mu);padding:8px;border-radius:8px;cursor:pointer}
+.cc .tk-add:hover{background:rgba(39,59,143,.08)}
+.cc .tk-modal{background:#fff;color:#16204A;border:1px solid #D5DCEE;border-radius:16px;padding:16px;margin:0 0 16px;box-shadow:0 12px 30px rgba(22,32,74,.15)}
+.cc:not(.lt) .tk-modal{background:#16235A;color:#fff;border-color:rgba(255,255,255,.18)}
+.cc .tk-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cc .tk-mh h3{margin:0;font-size:16px}
+.cc .tk-form{display:flex;flex-direction:column;gap:10px}
+.cc .tk-fg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@container (max-width:760px){.cc .tk-fg{grid-template-columns:1fr 1fr}}
+.cc .tk-fl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
+.cc .tk-fl input,.cc .tk-fl select,.cc .tk-fl textarea{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;padding:9px 10px;border-radius:9px;border:1px solid #CCD4E8;background:#fff;color:#16204A}
+.cc:not(.lt) .tk-fl input,.cc:not(.lt) .tk-fl select,.cc:not(.lt) .tk-fl textarea{background:#0F1B4A;color:#fff;border-color:rgba(255,255,255,.25)}
+.cc .tk-fb{display:flex;gap:8px;flex-wrap:wrap}
+.cc .tk-lw{overflow-x:auto;border:1px solid var(--ln);border-radius:14px}
+.cc .tk-list{width:100%;border-collapse:collapse;font-size:13.5px}
+.cc .tk-list th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;background:#1B2A66;color:#fff;white-space:nowrap}
+.cc .tk-list td{padding:9px 10px;border-top:1px solid var(--ln);color:var(--tx)}
+.cc .tk-list tr{cursor:pointer}.cc .tk-list tbody tr:hover{background:rgba(39,59,143,.06)}
+.cc .tk-list tr.is-done .tt{text-decoration:line-through;opacity:.6}
+.cc .tk-list input[type=checkbox]{width:18px;height:18px;accent-color:#0CA678}
+.cc.lt .tk-list td{background:#fff}
 </style><style>:root{--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
 html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#dash-root{max-width:1320px;margin:0 auto;padding:10px}
 .cc-tb[data-tab="reports-tab"],#reports-tab{display:none!important}.dash-skeleton{opacity:.5}</style>
@@ -549,7 +610,7 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
    <button type="button" class="cc-tb on" data-tab="live" aria-pressed="true">● Live</button>
    <button type="button" class="cc-tb" data-tab="scores-tab" aria-pressed="false">Scores</button>
    <button type="button" class="cc-tb" data-tab="closeout-tab" aria-pressed="false">Close-out</button>
-   <button type="button" class="cc-tb" data-tab="messages" aria-pressed="false">Messages</button>
+   <button type="button" class="cc-tb" data-tab="tasks-tab" aria-pressed="false">Tasks</button><button type="button" class="cc-tb" data-tab="messages" aria-pressed="false">Messages</button>
    <button type="button" class="cc-tb" data-tab="season-tab" aria-pressed="false">Season</button>
    <button type="button" class="cc-tb" data-tab="analytics-tab" aria-pressed="false">Analytics</button>
    <button type="button" class="cc-tb" data-tab="reports-tab" aria-pressed="false">Reports</button>
@@ -617,7 +678,11 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
   <div class="cc-sec"><h2>No close-out submitted</h2><p>Stands that logged temps this event but sent no close-out form</p></div>
   <div class="cc-p"><div class="cc-miss" data-draw="comiss"></div></div>
  </section>
- <section class="cc-tab" id="messages" hidden>
+ <section class="cc-tab" id="tasks-tab" hidden>
+ <div class="cc-sec" id="tasks"><h2>Tasks</h2><p>Follow every job until it is done</p></div>
+ <div data-draw="tasks" data-source="logs"></div>
+</section>
+<section class="cc-tab" id="messages" hidden>
  <div class="cc-sec" id="msgs"><h2>Ready-to-send messages</h2><p>Built from the live data · tap Copy and paste in WhatsApp or email</p></div>
  <div class="cc-tones" role="group" aria-label="Message tone"><span>Tone</span><button type="button" class="cc-tn on" data-tone="friendly" aria-pressed="true">🙌 Friendly</button><button type="button" class="cc-tn" data-tone="firm" aria-pressed="false">⚠️ Firm</button><button type="button" class="cc-tn" data-tone="last" aria-pressed="false">🚨 Last call</button></div>
  <div class="cc-tones" role="group" aria-label="Message moment"><span>Moment</span><button type="button" class="cc-tn cc-mo on" data-mo="" aria-pressed="true">🕐 Auto (by time)</button><button type="button" class="cc-tn cc-mo" data-mo="pre" aria-pressed="false">Before doors</button><button type="button" class="cc-tn cc-mo" data-mo="open" aria-pressed="false">Doors open</button><button type="button" class="cc-tn cc-mo" data-mo="h1" aria-pressed="false">1 hour in</button><button type="button" class="cc-tn cc-mo" data-mo="h2" aria-pressed="false">2 hours +</button><label class="cc-doors">Doors open at <input type="time" id="cc-doors" aria-label="Doors open time for today"></label></div>
@@ -1119,6 +1184,76 @@ dash.draw('kpidetail',(el)=>{const d=L();el.replaceChildren();const k=dash.param
   chips('Logged',yes.map(z=>[z,z+' · '+cnt.get(z)+(cnt.get(z)===1?' log':' logs')]),'on');chips('No log',no.map(z=>[z,z]),'off');return;}
  if(k==='out'){const l=r.filter(x=>+x.out_of_range);hd('Out of range · '+d3.sum(l,x=>+x.out_of_range)+' readings',gname+' · limits: cold >41°F, freezer >0°F, hot <135°F, hand sink <100°F, 3-comp <110°F');rows(l,x=>x.out_detail+(x.logged_by?' · '+CC.nm(x.logged_by):''));return;}
  if(k==='last'){hd('Latest logs',gname+' · last 15');rows(r.slice(0,15),full);return;}});
+
+const TK_KEY='hrs-tasks-v1';
+const TK_COLS=[['todo','To do'],['doing','In progress'],['done','Done']];
+const TK_TEAM={mt:['Maintenance','#E8590C'],cl:['Cleaning','#0CA678'],st:['Stand staff','#5B74E0'],bv:['Beverage','#AE3EC9'],ic:['Ice machine','#1098AD'],mg:['Management','#5C6784']};
+const TK_PRIO={1:['Low',''],2:['Medium','!'],3:['High','!!'],4:['Urgent','!!!']};
+const tkLoad=()=>{try{const s=JSON.parse(localStorage.getItem(TK_KEY)||'null');if(s&&s.tasks)return s;}catch(e){}return {seq:0,tasks:{},auto:{}};};
+const tkSave=(s)=>{try{localStorage.setItem(TK_KEY,JSON.stringify(s));}catch(e){}};
+const tkKey=(j,ev)=>[ev,j.sn||j.stand,j.job].join('|');
+const tkRefresh=()=>dash.setParams({tkr:String((+(dash.params().tkr||0))+1)});
+const tkDay=(d)=>{if(!d)return '';const t=new Date(d+'T12:00:00');return t.toLocaleDateString([], {month:'short',day:'numeric'});};
+const tkToday=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');};
+const tkSeed=(s)=>{let jobs=null;try{const r=typeof wkJobs==='function'?wkJobs():null;jobs=r?(Array.isArray(r)?r:r.J):null;}catch(e){jobs=null;}if(!jobs||!jobs.length)return false;
+ const d=L();const sel=d.status==='ok'?CC.sel(d.data):{};const ev=sel.game||'';let added=false;
+ jobs.forEach(j=>{const k=tkKey(j,ev);if(s.auto[k])return;s.seq+=1;const id=s.seq;
+  s.tasks[id]={id,title:j.job,stand:j.stand||j.sn||'',team:j.team||'st',status:'todo',prio:j.team==='mt'||j.team==='ic'?3:2,due:'',note:j.what||'',src:j.src||'',ev,auto:true,created:Date.now()};s.auto[k]=id;added=true;});
+ return added;};
+const tkMove=(id,st)=>{const s=tkLoad();if(!s.tasks[id])return;s.tasks[id].status=st;s.tasks[id].doneAt=st==='done'?Date.now():null;tkSave(s);tkRefresh();};
+const tkPatch=(id,o)=>{const s=tkLoad();if(!s.tasks[id])return;Object.assign(s.tasks[id],o);tkSave(s);tkRefresh();};
+const tkDel=(id)=>{const s=tkLoad();delete s.tasks[id];tkSave(s);dash.setParams({tko:null});tkRefresh();};
+const tkNew=(o)=>{const s=tkLoad();s.seq+=1;const id=s.seq;s.tasks[id]=Object.assign({id,title:'',stand:'',team:'st',status:'todo',prio:2,due:'',note:'',src:'Manual',ev:'',auto:false,created:Date.now()},o,{id});tkSave(s);tkRefresh();return id;};
+const tkTeamPill=(t)=>{const m=TK_TEAM[t]||['Other','#5C6784'];const p=mk('span','tk-lb',m[0]);p.style.background=m[1];return p;};
+const tkDue=(t)=>{if(!t.due)return null;const over=t.status!=='done'&&t.due<tkToday();const e=mk('span','tk-due'+(over?' over':''),'📅 '+tkDay(t.due));e.title=over?'Overdue':'Due date';return e;};
+const tkCard=(t)=>{const c=mk('div','tk-card'+(t.status==='done'?' is-done':''));c.tabIndex=0;c.setAttribute('role','button');c.dataset.id=t.id;
+ const top=mk('div','tk-top');const idl=mk('span','tk-id');const ck=mk('span','tk-ck'+(t.status==='done'?' on':''),t.status==='done'?'✓':'');idl.append(ck,document.createTextNode('#'+t.id));top.append(idl);const du=tkDue(t);if(du)top.append(du);
+ c.append(top,mk('h4',null,t.title||'(no title)'));if(t.stand)c.append(mk('div','tk-proj',t.stand));
+ const ft=mk('div','tk-ft');ft.append(tkTeamPill(t.team));const pr=TK_PRIO[t.prio];if(pr&&pr[1])ft.append(mk('span','tk-pr p'+t.prio,pr[1]+' '+pr[0]));if(t.src)ft.append(mk('span','tk-src',t.src));c.append(ft);
+ const nav=mk('div','tk-nav');const ix=TK_COLS.findIndex(x=>x[0]===t.status);
+ if(ix>0){const b=mk('button','tk-mv','‹ '+TK_COLS[ix-1][1]);b.type='button';b.onclick=(e)=>{e.stopPropagation();tkMove(t.id,TK_COLS[ix-1][0]);};nav.append(b);}
+ if(ix<TK_COLS.length-1){const b=mk('button','tk-mv nx',TK_COLS[ix+1][1]+' ›');b.type='button';b.onclick=(e)=>{e.stopPropagation();tkMove(t.id,TK_COLS[ix+1][0]);};nav.append(b);}
+ c.append(nav);const open=()=>dash.setParams({tko:String(t.id)});c.onclick=open;c.onkeydown=(e)=>{if(e.key==='Enter'){e.preventDefault();open();}};
+ c.draggable=true;c.ondragstart=(e)=>{e.dataTransfer.setData('text/plain',String(t.id));c.classList.add('drag');};c.ondragend=()=>c.classList.remove('drag');return c;};
+const tkForm=(t,isNew,onDone)=>{const f=mk('form','tk-form');const row=(lab,el)=>{const l=mk('label','tk-fl');l.append(mk('span',null,lab),el);return l;};
+ const ti=document.createElement('input');ti.value=t.title||'';ti.required=true;ti.placeholder='What needs to be done?';
+ const sd=document.createElement('input');sd.value=t.stand||'';sd.placeholder='e.g. 319A';
+ const tm=document.createElement('select');Object.entries(TK_TEAM).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v[0];if(k===t.team)o.selected=true;tm.append(o);});
+ const pr=document.createElement('select');Object.entries(TK_PRIO).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v[0];if(+k===+t.prio)o.selected=true;pr.append(o);});
+ const st=document.createElement('select');TK_COLS.forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;if(k===t.status)o.selected=true;st.append(o);});
+ const du=document.createElement('input');du.type='date';du.value=t.due||'';
+ const no=document.createElement('textarea');no.rows=3;no.value=t.note||'';no.placeholder='Notes';
+ f.append(row('Task',ti));const g=mk('div','tk-fg');g.append(row('Stand',sd),row('Team',tm),row('Priority',pr),row('Status',st),row('Due',du));f.append(g,row('Notes',no));
+ const bt=mk('div','tk-fb');const sv=mk('button','tk-btn pr',isNew?'Add task':'Save');sv.type='submit';bt.append(sv);
+ const cx=mk('button','tk-btn','Cancel');cx.type='button';cx.onclick=()=>onDone(null);bt.append(cx);
+ if(!isNew){const dl=mk('button','tk-btn del','Delete');dl.type='button';dl.onclick=()=>tkDel(t.id);bt.append(dl);}
+ f.append(bt);f.onsubmit=(e)=>{e.preventDefault();const v=ti.value.trim();if(!v){ti.focus();return;}onDone({title:v,stand:sd.value.trim(),team:tm.value,prio:+pr.value,status:st.value,due:du.value,note:no.value.trim()});};
+ setTimeout(()=>{try{ti.focus();}catch(e){}},30);return f;};
+dash.draw('tasks',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el.append(mk('div','cc-empty','Loading…'));return;}
+ const p=dash.params();const s=tkLoad();if(tkSeed(s))tkSave(s);const view=p.tkv||'kanban';const team=p.tkt||'';
+ const all=Object.values(s.tasks).sort((a,b)=>(b.prio-a.prio)||(a.id-b.id));const list=all.filter(t=>!team||t.team===team);
+ const bar=mk('div','tk-bar');const vs=mk('div','tk-vs');[['kanban','Kanban'],['list','List']].forEach(([k,l])=>{const b=mk('button','tk-v'+(view===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',view===k?'true':'false');b.onclick=()=>dash.setParams({tkv:k==='kanban'?null:k});vs.append(b);});
+ const tf=mk('div','tk-tf');const mkc=(k,l)=>{const b=mk('button','cc-tn'+(team===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',team===k?'true':'false');b.onclick=()=>dash.setParams({tkt:k||null});tf.append(b);};
+ mkc('','All · '+all.filter(t=>t.status!=='done').length+' open');Object.entries(TK_TEAM).forEach(([k,v])=>{const n=all.filter(t=>t.team===k&&t.status!=='done').length;if(n||team===k)mkc(k,v[0]+' · '+n);});
+ const nb=mk('button','tk-btn pr','+ New task');nb.type='button';nb.onclick=()=>dash.setParams({tko:'new',tks:'todo'});bar.append(vs,tf,nb);el.append(bar);
+ el.append(mk('p','tk-note','Jobs from the close-outs and the issues reported in the temp logs show up here by themselves. Tasks are saved on this device.'));
+ if(p.tko){const isNew=p.tko==='new';const t=isNew?{status:p.tks||'todo',team:team||'st',prio:2}:s.tasks[p.tko];
+  if(t){const m=mk('div','tk-modal');const h=mk('div','tk-mh');h.append(mk('h3',null,isNew?'New task':'Task #'+t.id+(t.auto&&t.ev?' · '+t.ev:'')));const x=mk('button','cc-x','✕ Close');x.type='button';x.onclick=()=>dash.setParams({tko:null,tks:null});h.append(x);m.append(h);
+   m.append(tkForm(t,isNew,(o)=>{if(!o){dash.setParams({tko:null,tks:null});return;}if(isNew){tkNew(o);dash.setParams({tko:null,tks:null});}else{tkPatch(t.id,o);dash.setParams({tko:null});}}));el.append(m);}}
+ if(!all.length){el.append(mk('div','cc-empty','No tasks yet. Use “+ New task”, or pick an event with close-outs or reported issues.'));return;}
+ if(view==='list'){const tb=document.createElement('table');tb.className='tk-list';const hr=tb.createTHead().insertRow();['','#','Task','Stand','Team','Due','Status'].forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th);});const bd=tb.createTBody();
+  list.sort((a,b)=>(a.status==='done')-(b.status==='done')||(b.prio-a.prio)||(a.id-b.id)).forEach(t=>{const r=bd.insertRow();r.className=t.status==='done'?'is-done':'';
+   const c0=r.insertCell();const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.status==='done';cb.setAttribute('aria-label','Done: '+t.title);cb.onclick=(e)=>e.stopPropagation();cb.onchange=()=>tkMove(t.id,cb.checked?'done':'todo');c0.append(cb);
+   r.insertCell().textContent='#'+t.id;const c2=r.insertCell();c2.className='tt';c2.textContent=t.title;const pr=TK_PRIO[t.prio];if(pr&&pr[1])c2.append(mk('span','tk-pr p'+t.prio,pr[1]));
+   r.insertCell().textContent=t.stand||'';r.insertCell().append(tkTeamPill(t.team));const c5=r.insertCell();const du=tkDue(t);if(du)c5.append(du);r.insertCell().textContent=(TK_COLS.find(c=>c[0]===t.status)||['',''])[1];
+   r.tabIndex=0;r.onclick=()=>dash.setParams({tko:String(t.id)});r.onkeydown=(e)=>{if(e.key==='Enter')dash.setParams({tko:String(t.id)});};});
+  const w=mk('div','tk-lw');w.append(tb);el.append(w);return;}
+ const board=mk('div','tk-board');TK_COLS.forEach(([k,l])=>{const col=mk('div','tk-col');col.dataset.st=k;const items=list.filter(t=>t.status===k);if(k==='done')items.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const h=mk('div','tk-ch');h.append(mk('h3',null,l),mk('span','tk-n',String(items.length)));col.append(h);const body=mk('div','tk-cb');items.forEach(t=>body.append(tkCard(t)));col.append(body);
+  const ad=mk('button','tk-add','+ Add a task');ad.type='button';ad.onclick=()=>dash.setParams({tko:'new',tks:k});col.append(ad);
+  col.ondragover=(e)=>{e.preventDefault();col.classList.add('over');};col.ondragleave=()=>col.classList.remove('over');col.ondrop=(e)=>{e.preventDefault();col.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(id)tkMove(id,k);};
+  board.append(col);});el.append(board);});
+
 window.ccStand=(sn)=>{const open=dash.params().stand!==sn;dash.setParams({stand:open?sn:null});if(open)setTimeout(()=>{const e=document.getElementById('detail');if(e&&e.firstChild)e.scrollIntoView({behavior:'smooth',block:'start'});},180);};
 const tsDate=t=>new Date(t);
 dash.draw('alarm',(el)=>{const d=L();el.replaceChildren();if(d.status!=='ok')return;const s=CC.sel(d.data);if(!s.game)return;
