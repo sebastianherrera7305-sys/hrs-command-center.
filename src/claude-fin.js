@@ -72,6 +72,8 @@ dash.draw('tasks',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el
 
 const FN_KEY='hrs-fin-v1';
 const FN_PRODUCTS=[
+ ['handsoap','Hand soap (hand washing)','Hand sink · Wash','','',''],
+ ['papertowel','Paper towel rolls','Hand sink · Dry','','',''],
  ['smartpower','Smartpower Manual Detergent','3-comp sink · Wash','2/3 lb · 3/case','5289055','6101907'],
  ['pantastic','Pantastic™ pot & pan detergent','3-comp sink · Wash','1 gal · 4/case','5365077','6112963'],
  ['sscs25','Sink & Surface Cleaner Sanitizer','3-comp sink · Sanitize','1/2.5 gal','7134649','6102046'],
@@ -133,11 +135,24 @@ function fnPrint(id){const s=fnLoad();const inv=s.invoices.find(v=>v.id===id);if
   +'<div class="tot"><div><span>Subtotal</span><span>'+fnUSD(t.sub)+'</span></div>'+(t.disc?'<div><span>Discount</span><span>-'+fnUSD(t.disc)+'</span></div>':'')+(t.tax?'<div><span>Tax ('+esc(inv.tax)+'%)</span><span>'+fnUSD(t.tax)+'</span></div>':'')+'<div class="big"><span>Total due</span><span>'+fnUSD(t.total)+'</span></div></div>'
   +(inv.note?'<p class="note">'+esc(inv.note)+'</p>':'')+'<script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close();}
 dash.draw('fin',(el)=>{el.replaceChildren();const s=fnLoad();const p=dash.params();const view=p.fnv||'overview';
- const bar=mk('div','tk-bar');const vs=mk('div','tk-vs');[['overview','Overview'],['invoices','Invoices'],['stock','Stock'],['products','Products & prices']].forEach(([k,l])=>{const b=mk('button','tk-v'+(view===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',view===k?'true':'false');b.onclick=()=>dash.setParams({fnv:k==='overview'?null:k});vs.append(b);});
+ const bar=mk('div','tk-bar');const vs=mk('div','tk-vs');[['overview','Overview'],['invoices','Invoices'],['stock','Stock'],['proj','Projection'],['products','Products & prices']].forEach(([k,l])=>{const b=mk('button','tk-v'+(view===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',view===k?'true':'false');b.onclick=()=>dash.setParams({fnv:k==='overview'?null:k});vs.append(b);});
  const sp=mk('div');sp.style.flex='1';const nb=mk('button','tk-btn pr','+ New invoice');nb.type='button';nb.onclick=()=>dash.setParams({fno:'new'});bar.append(vs,sp,nb);el.append(bar);
  el.append(mk('p','tk-note','Bill contractors for the Ecolab products. Prices and invoices are saved on this device.'));
  if(p.fno){const inv=p.fno==='new'?{}:s.invoices.find(v=>v.id===p.fno);if(inv)fnEditor(el,s,inv);}
  const priced=fnAll(s).filter(x=>s.prices[x[0]]&&+s.prices[x[0]].price>0).length;
+ if(view==='proj'){s.proj=s.proj||{stands:30,events:1,per:{}};const pj=s.proj;pj.per=pj.per||{};
+  el.append(mk('p','tk-note','If every stand bought these products: set how many units one stand uses per event. Everything starts at 0.'));
+  const ctl=mk('div','tk-bar');const num=(lab,key)=>{const l=mk('label','tk-fl');l.append(mk('span',null,lab));const i=document.createElement('input');i.type='number';i.min='0';i.value=pj[key];i.setAttribute('aria-label',lab);i.onchange=()=>{pj[key]=Math.max(0,+i.value||0);fnSave(s);fnR();};l.append(i);return l;};
+  ctl.append(num('Stands','stands'),num('Events in the season','events'));el.append(ctl);
+  const tb=document.createElement('table');tb.className='tk-list fn-pt';const hr=tb.createTHead().insertRow();['Product','Units per stand / event','Price','Units · all stands','Sales per event','Sales per season'].forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th);});
+  const bd=tb.createTBody();let tu=0,te=0;
+  fnAll(s).forEach(x=>{const q=+pj.per[x[0]]||0;const pr=+((s.prices[x[0]]||{}).price)||0;const units=q*pj.stands;const ev=units*pr;tu+=units;te+=ev;
+   const r=bd.insertRow();const c0=r.insertCell();c0.append(mk('div',null,x[1]),mk('div','tk-note',x[2]));
+   const c1=r.insertCell();const i=document.createElement('input');i.type='number';i.min='0';i.step='any';i.value=q;i.style.width='80px';i.setAttribute('aria-label','Units per stand for '+x[1]);i.onchange=()=>{pj.per[x[0]]=Math.max(0,+i.value||0);fnSave(s);fnR();};c1.append(i);
+   r.insertCell().textContent=pr?fnUSD(pr):'—';r.insertCell().textContent=units.toLocaleString('en-US');r.insertCell().textContent=fnUSD(ev);r.insertCell().textContent=fnUSD(ev*pj.events);});
+  const f=tb.createTFoot().insertRow();['Total','','',tu.toLocaleString('en-US'),fnUSD(te),fnUSD(te*pj.events)].forEach((v,k)=>{const c=f.insertCell();c.textContent=v;c.style.fontWeight='700';});
+  const w=mk('div','fn-tw');w.style.overflowX='auto';w.append(tb);el.append(w);
+  if(!priced)el.append(mk('p','tk-note','Prices are empty, so sales show $0. Add them in “Products & prices”.'));return;}
  if(view==='products'){const tb=document.createElement('table');tb.className='tk-list fn-pt';const hr=tb.createTHead().insertRow();['Product','Use','Size','Sysco #','Code','Our cost','Charge','Margin'].forEach(t=>{const th=document.createElement('th');th.textContent=t;hr.append(th);});const bd=tb.createTBody();
   fnAll(s).forEach(pp=>{const r=bd.insertRow();r.style.cursor='default';const v=s.prices[pp[0]]||{};r.insertCell().textContent=pp[1];r.insertCell().textContent=pp[2];r.insertCell().textContent=pp[3];r.insertCell().textContent=pp[4]||'—';r.insertCell().textContent=pp[5];
    const mg=mk('span','fn-mg');const upd=()=>{const c=+(s.prices[pp[0]]||{}).cost||0,q=+(s.prices[pp[0]]||{}).price||0;mg.textContent=c&&q?fnUSD(q-c)+' · '+Math.round((q-c)/q*100)+'%':'—';mg.className='fn-mg'+(c&&q&&q<c?' neg':'');};
@@ -169,7 +184,7 @@ dash.draw('fin',(el)=>{el.replaceChildren();const s=fnLoad();const p=dash.params
   list.forEach(v=>{const r=bd.insertRow();r.tabIndex=0;r.insertCell().textContent=v.no;r.insertCell().textContent=v.contractor;r.insertCell().textContent=v.stand||'';r.insertCell().textContent=v.date;r.insertCell().textContent=v.due||'';r.insertCell().textContent=fnUSD(fnTotals(v,s).total);r.insertCell().append(fnStatusPill(v.status));
    r.onclick=()=>dash.setParams({fno:v.id});r.onkeydown=(e)=>{if(e.key==='Enter')dash.setParams({fno:v.id});};});const w=mk('div','tk-lw');w.append(tb);el.append(w);return;}
  const live=inv.map(v=>Object.assign({},v,{t:fnTotals(v,s)})).filter(v=>v.status!=='draft');
- if(!live.length){el.append(mk('div','cc-empty',priced?'No invoices sent yet. Use “+ New invoice”, then set it to Sent or Paid.':'Start in “Products & prices”: add our cost and the price we charge for each Ecolab product. Then create the first invoice.'));return;}
+ if(!live.length){const n=mk('div','cc-note',priced?'No invoices sent yet. Numbers start at $0 until the first invoice is Sent or Paid.':'Everything shows $0 for now. Add our cost and price in “Products & prices”, then create the first invoice.');n.style.cssText='margin:0 0 10px;font-size:13px;opacity:.75';el.append(n);}
  fpbRender(el,s,live);});
 
 
