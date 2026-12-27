@@ -593,6 +593,7 @@ body::before{will-change:transform;transform:translateZ(0);backface-visibility:h
 .cc .fn-low{color:#C8103F}.cc .fn-warn{color:#B76E00}.cc:not(.lt) .fn-low{color:#FF7096}.cc:not(.lt) .fn-warn{color:#FFD43B}
 .cc .fn-pt .fn-add{max-width:180px}.cc .fn-pt .fn-add input{width:70px}
 .cc .tk-fl input,.cc .tk-fl select,.cc .tk-fl textarea{min-width:0;width:100%;box-sizing:border-box}.cc .tk-fg>*{min-width:0}
+.cc .tk-vs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cc .tk-vs::-webkit-scrollbar{display:none}.cc .tk-v{white-space:nowrap;flex:0 0 auto}@media(max-width:600px){.cc .tk-bar>.tk-vs{flex:1 1 100%}.cc .tk-bar>.tk-btn.pr{flex:1 1 100%;padding:11px}}
 </style>
 <div class="cc lt">
  <div class="cc-hero" id="top">
@@ -1189,6 +1190,8 @@ dash.draw('kpidetail',(el)=>{const d=L();el.replaceChildren();const k=dash.param
   chips('Logged',yes.map(z=>[z,z+' · '+cnt.get(z)+(cnt.get(z)===1?' log':' logs')]),'on');chips('No log',no.map(z=>[z,z]),'off');return;}
  if(k==='out'){const l=r.filter(x=>+x.out_of_range);hd('Out of range · '+d3.sum(l,x=>+x.out_of_range)+' readings',gname+' · limits: cold >41°F, freezer >0°F, hot <135°F, hand sink <100°F, 3-comp <110°F');rows(l,x=>x.out_detail+(x.logged_by?' · '+CC.nm(x.logged_by):''));return;}
  if(k==='last'){hd('Latest logs',gname+' · last 15');rows(r.slice(0,15),full);return;}});
+
+(function(){const ctr=(sel)=>{document.querySelectorAll(sel).forEach(n=>{const b=n.querySelector('.on');if(!b||n.scrollWidth<=n.clientWidth)return;const nr=n.getBoundingClientRect(),br=b.getBoundingClientRect();n.scrollLeft=Math.max(0,n.scrollLeft+(br.left-nr.left)-(nr.width-br.width)/2);});};const go=()=>{ctr('.cc-nav');ctr('.tk-vs');};document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.cc-nav,.tk-vs'))setTimeout(go,80);});setTimeout(go,400);setTimeout(go,1500);})();
 
 window.ccStand=(sn)=>{const open=dash.params().stand!==sn;dash.setParams({stand:open?sn:null});if(open)setTimeout(()=>{const e=document.getElementById('detail');if(e&&e.firstChild)e.scrollIntoView({behavior:'smooth',block:'start'});},180);};
 const tsDate=t=>new Date(t);

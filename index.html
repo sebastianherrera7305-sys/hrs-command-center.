@@ -593,6 +593,7 @@ body::before{will-change:transform;transform:translateZ(0);backface-visibility:h
 .cc .fn-low{color:#C8103F}.cc .fn-warn{color:#B76E00}.cc:not(.lt) .fn-low{color:#FF7096}.cc:not(.lt) .fn-warn{color:#FFD43B}
 .cc .fn-pt .fn-add{max-width:180px}.cc .fn-pt .fn-add input{width:70px}
 .cc .tk-fl input,.cc .tk-fl select,.cc .tk-fl textarea{min-width:0;width:100%;box-sizing:border-box}.cc .tk-fg>*{min-width:0}
+.cc .tk-vs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cc .tk-vs::-webkit-scrollbar{display:none}.cc .tk-v{white-space:nowrap;flex:0 0 auto}@media(max-width:600px){.cc .tk-bar>.tk-vs{flex:1 1 100%}.cc .tk-bar>.tk-btn.pr{flex:1 1 100%;padding:11px}}
 </style><style>:root{--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
 html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#dash-root{max-width:1320px;margin:0 auto;padding:10px}
 .cc-tb[data-tab="reports-tab"],#reports-tab{display:none!important}.dash-skeleton{opacity:.5}</style>
@@ -1572,6 +1573,8 @@ function fpbRender(el,s,live){if(!document.getElementById('fpb-css')){const st=d
  const M=fpbModel(s,live);const key=JSON.stringify([M.months,M.top,M.weeks,M.billed,M.paid,M.unpaid]);
  if(window.__fpb&&window.__fpb.key===key){el.append(window.__fpb.host);return;}
  if(window.__fpb&&window.__fpb.stop)window.__fpb.stop();const host=document.createElement('div');host.className='fpb';el.append(host);const stop=fpbMount(host,M);window.__fpb={key,host,stop};}
+
+(function(){const ctr=(sel)=>{document.querySelectorAll(sel).forEach(n=>{const b=n.querySelector('.on');if(!b||n.scrollWidth<=n.clientWidth)return;const nr=n.getBoundingClientRect(),br=b.getBoundingClientRect();n.scrollLeft=Math.max(0,n.scrollLeft+(br.left-nr.left)-(nr.width-br.width)/2);});};const go=()=>{ctr('.cc-nav');ctr('.tk-vs');};document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.cc-nav,.tk-vs'))setTimeout(go,80);});setTimeout(go,400);setTimeout(go,1500);})();
 
 window.ccStand=(sn)=>{const open=dash.params().stand!==sn;dash.setParams({stand:open?sn:null});if(open)setTimeout(()=>{const e=document.getElementById('detail');if(e&&e.firstChild)e.scrollIntoView({behavior:'smooth',block:'start'});},180);};
 const tsDate=t=>new Date(t);
