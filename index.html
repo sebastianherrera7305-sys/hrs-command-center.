@@ -1235,4 +1235,51 @@ dash.draw('allrows',(tb)=>{const d=L();const cols=['game','time','floor','stand'
  tb.replaceChildren(...r.flatMap(x=>{const tr=mk('tr');tr.dataset.key=x.id;const lid=x.id||(x.ts+'|'+x.stand+'|'+x.form);const open=openId===lid;tr.className=(+x.out_of_range?'bad ':'')+'clk'+(open?' open':'');tr.tabIndex=0;tr.onclick=()=>dash.setParams({log:open?null:lid});tr.onkeydown=(e)=>{if(e.key==='Enter'){dash.setParams({log:open?null:lid});}};
   cols.forEach(c=>{const td=mk('td');if(c==='form'){td.append(mk('span','cc-pill '+(x.form==='H&S Team Walk'?'w':'s'),x.form==='H&S Team Walk'?'Team Walk':'Supervisor'));}else if(c==='game'){td.textContent=CC.day(x.event_date)+' · '+CC.short(x.game);}else if(c==='issues'){td.textContent=ccIssue(x.issues);}else td.textContent=x[c]||'';tr.append(td);});if(!open)return [tr];const t2=mk('tr','det');const td=mk('td');td.colSpan=cols.length;const f=mk('div','full');const ln=(l,v)=>{if(!v)return;const q=mk('div','ln');q.append(mk('span',null,l),mk('div',null,v));f.append(q);};ln('Event',x.game);ln('Stand',x.stand);ln('Item',x.item);ln('All readings',String(x.readings||'').split(';').map(p=>p.trim()).filter(Boolean).join('\n'));ln('Out of range',x.out_detail);ln('Issue (full text)',String(x.issues||'').trim());ln('Logged by',x.logged_by);if(x.stand_no){const b=mk('button','cc-x','Stand '+x.stand_no+' history →');b.type='button';b.onclick=(e)=>{e.stopPropagation();ccStand(x.stand_no);};f.append(b);}td.append(f);t2.append(td);return [tr,t2];}));});
 </script>
-</div></body></html>
+</div><style>
+#hrs-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(rgba(15,27,74,.88),rgba(15,27,74,.94)),url(assets/stadium.jpg) center/cover no-repeat;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#hrs-gate[hidden]{display:none}
+#hrs-gate form{background:#fff;color:#16204A;border-radius:18px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+#hrs-gate img{height:54px;margin-bottom:10px}
+#hrs-gate h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;margin:0 0 4px;color:#1B2A6B}
+#hrs-gate p{margin:0 0 18px;font-size:14px;color:#5E6A88}
+#hrs-gate label{display:block;text-align:left;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5E6A88;margin-bottom:6px}
+#hrs-gate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid #CCD4E8;border-radius:12px;color:#16204A;background:#fff}
+#hrs-gate input:focus{outline:none;border-color:#273B8F;box-shadow:0 0 0 3px rgba(39,59,143,.18)}
+#hrs-gate button{width:100%;margin-top:14px;font:inherit;font-size:16px;font-weight:700;padding:13px;border:0;border-radius:12px;background:#EC174F;color:#fff;cursor:pointer}
+#hrs-gate button:focus-visible{outline:3px solid #273B8F;outline-offset:2px}
+#hrs-gate .err{min-height:18px;margin-top:10px;font-size:13px;color:#B00D3A;text-align:left}
+.cc-hello{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;color:#fff;font-weight:600}
+.cc-hello button{font:inherit;font-size:12px;font-weight:600;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;cursor:pointer}
+.cc-hello button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<div id="hrs-gate" hidden role="dialog" aria-modal="true" aria-labelledby="hrs-gate-t">
+ <form novalidate>
+  <img src="assets/logo.png" alt="Sodexo Live!">
+  <h1 id="hrs-gate-t">Temp Logs Command Center</h1>
+  <p>Hard Rock Stadium · Safety &amp; Sanitation</p>
+  <label for="hrs-email">Work email</label>
+  <input id="hrs-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="first.last@sodexo.com" required>
+  <button type="submit">Enter</button>
+  <div class="err" role="alert"></div>
+ </form>
+</div>
+<script>
+(function(){
+ const KEY='hrs-user-v1';const ALLOW_DOMAINS=['sodexo.com'];const ALLOW=['sebastianherrera7305@gmail.com'];const NAMES={'sebastianherrera7305@gmail.com':'Sebastian Herrera'};
+ const gate=document.getElementById('hrs-gate'),form=gate.querySelector('form'),inp=document.getElementById('hrs-email'),err=gate.querySelector('.err');
+ const nameOf=(e)=>{if(NAMES[e])return NAMES[e];return e.split('@')[0].split(/[._-]+/).filter(p=>p&&p!=='ext'&&!/^\d+$/.test(p)).map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' ');};
+ const ok=(e)=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)&&(ALLOW.includes(e)||ALLOW_DOMAINS.includes(e.split('@')[1]));
+ const read=()=>{try{const u=JSON.parse(localStorage.getItem(KEY)||'null');return u&&ok(u.email)?u:null;}catch(e){return null;}};
+ const hello=(u)=>{let h=document.querySelector('.cc-hello');if(!h){h=document.createElement('div');h.className='cc-hello';const t=document.querySelector('.cc-title');if(t)t.insertAdjacentElement('beforebegin',h);else return;}
+  h.replaceChildren();const hr=new Date().getHours();const s=document.createElement('span');s.textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+u.name.split(' ')[0]+' 👋';
+  const b=document.createElement('button');b.type='button';b.textContent='Sign out';b.onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}h.remove();show();};h.append(s,b);};
+ const show=()=>{gate.hidden=false;document.documentElement.style.overflow='hidden';err.textContent='';inp.value='';setTimeout(()=>inp.focus(),50);};
+ const hide=()=>{gate.hidden=true;document.documentElement.style.overflow='';};
+ form.addEventListener('submit',(ev)=>{ev.preventDefault();const e=inp.value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){err.textContent='Enter your work email, for example first.last@sodexo.com.';inp.focus();return;}
+  if(!ok(e)){err.textContent='This email is not on the access list. Use your @sodexo.com email or ask Sebastian to add you.';inp.focus();return;}
+  const u={email:e,name:nameOf(e)};try{localStorage.setItem(KEY,JSON.stringify(u));}catch(x){}hide();hello(u);});
+ const u=read();if(u)hello(u);else show();
+})();
+</script>
+</body></html>
