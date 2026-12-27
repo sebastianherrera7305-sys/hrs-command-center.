@@ -477,6 +477,10 @@ body:has(.cc.lt)::before{background:linear-gradient(rgba(244,246,251,.84),rgba(2
 @container cc (max-width:360px){.cc-kpis{grid-template-columns:1fr 1fr}.cc-clock{grid-template-columns:1fr!important}.cc-f{grid-template-columns:1fr}.cc-ring{margin:0 auto}}
 @media print{.cc-msgs{display:none}.cc{background:#fff!important;color:#111}.cc-k,.cc-f,.cc-p,.cc-a,.cc-i{background:#fff!important;border-color:#ccd}.cc-n,.cc-title,.cc-sec h2,.cc-a .st,.cc-i .st,.cc-stat b,.cc-hm td.sn,.cc-t td,.cc-i .tx{color:#111!important}.cc-t th{background:#273B8F!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cc-chart text{fill:#444}.cc-bar{display:none}}
 @media print{.cc-bar{position:static}.cc-tw,.cc-hmw{max-height:none;overflow:visible}}
+.cc .cc-tw,.cc .cc-hmw,.cc .cc-dl,.cc .cc-kpd .cc-dl{max-height:none;overflow-y:visible}
+.cc .cc-tw,.cc .cc-hmw{overflow-x:auto;overscroll-behavior-x:contain}
+.cc .cc-feed{backdrop-filter:none;-webkit-backdrop-filter:none}.cc:not(.lt) .cc-feed{background:rgba(10,18,48,.86)}
+body::before{will-change:transform;transform:translateZ(0);backface-visibility:hidden}
 </style><style>:root{--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
 html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#dash-root{max-width:1320px;margin:0 auto;padding:10px}
 .cc-tb[data-tab="reports-tab"],#reports-tab{display:none!important}.dash-skeleton{opacity:.5}</style>
@@ -587,7 +591,7 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
  <section class="cc-tab" id="scores-tab" hidden>
   <div class="cc-sec"><h2>Stand scores</h2><p>Logging 40% · Temps in range 30% · Close-out 20% · Equipment 10% · tap a stand for its history</p></div>
   <div class="cc-kpis" data-draw="scorekpi"></div>
-  <div class="cc-p"><div class="cc-tw" style="border:0;margin:0;max-height:640px" data-draw="scoretable"></div></div>
+  <div class="cc-p"><div class="cc-tw" style="border:0;margin:0" data-draw="scoretable"></div></div>
  </section>
  <section class="cc-tab" id="closeout-tab" hidden>
   <div class="cc-sec"><h2>Stand close-out</h2><p data-draw="conote">—</p></div>
