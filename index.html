@@ -502,6 +502,12 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
   setParams(o){Object.keys(o||{}).forEach(k=>{if(o[k]==null)delete P[k];else P[k]=o[k];});try{sessionStorage.setItem('hrs-params',JSON.stringify(P));}catch(e){}queue();},
   onData(f){on.push(f);},refresh(){Object.keys(SRC).forEach(load);},setLink(id){try{history.replaceState(null,'','#'+id);}catch(e){}},_render:render};
  ['sup_live','walk_live','close_live','sent_reports','sent_reports_2','sent_reports_3','sent_p_louis','sent_p_louis_old','sent_p_daniel','sent_p_daniel_old','sent_p_angie','sent_p_mgmt','sent_p_bev'].forEach(id=>{state[id]={status:'error',data:[]};});
+ const LIVE={sup_live:'12aKGPvg5yi6h2SCzonGLwyAi-OFqriRMKkwSCq5Pexk',walk_live:'15637Z_g6mvR17pmf7c6vCv6LkleEAoRyfFlmwRXokLQ',close_live:'1DbHxJ__2g71556nwGKeWDMglKst43Y3dxP4hW33U-GY'};const MIN={sup_live:300,walk_live:40,close_live:10};
+ const csv=(sid)=>{const b='https://docs.google.com/spreadsheets/d/'+sid;const get=u=>fetch(u,{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text();}).then(t=>{if(!t.includes('Marca temporal'))throw new Error('not csv');return t;});
+  return get(b+'/export?format=csv&t='+Date.now()).catch(()=>get(b+'/gviz/tq?tqx=out:csv&headers=1&t='+Date.now()));};
+ const loadLive=id=>csv(LIVE[id]).then(t=>{const out=loaders[id].fn({answer:t});const n=out.data.filter(r=>/^\d+\/\d+/.test(String(r.c0))).length;if(n<MIN[id])throw new Error('few rows');state[id]={status:'ok',data:out.data};window.__live=window.__live||{};window.__live[id]=new Date().toISOString();})
+  .catch(e=>{if(!state[id]||state[id].status!=='ok')state[id]={status:'error',data:[]};}).then(queue);
+ window.addEventListener('DOMContentLoaded',()=>{Object.keys(LIVE).forEach(loadLive);setInterval(()=>Object.keys(LIVE).forEach(loadLive),60000);});
  window.addEventListener('DOMContentLoaded',()=>{ready=true;const o=window.ccTab;if(o)window.ccTab=function(){const r=o.apply(this,arguments);queue();return r;};
   Promise.all(Object.keys(SRC).map(load)).then(queue);setInterval(()=>Object.keys(SRC).forEach(load),5*60000);window.addEventListener('resize',queue);});
 })();
