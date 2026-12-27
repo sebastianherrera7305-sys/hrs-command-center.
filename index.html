@@ -486,6 +486,16 @@ body::before{will-change:transform;transform:translateZ(0);backface-visibility:h
 .cc .cc-sk .i{position:absolute;top:10px;right:12px;font-size:12px;opacity:.55}
 .cc .cc-sk p.ex{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--ln);font-size:12.5px;line-height:1.45;color:var(--tx)}
 .cc:not(.lt) .cc-sk p.ex{color:#E3E8FA}.cc .cc-sk.on{border-color:#EC174F}
+.cc .cc-sheets{position:relative}.cc .cc-sheets summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--p1);color:var(--tx);white-space:nowrap}
+.cc .cc-sheets summary::-webkit-details-marker{display:none}.cc .cc-sheets summary:focus-visible{outline:2px solid #EC174F;outline-offset:2px}
+.cc .cc-sheets ul{position:absolute;right:0;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;min-width:280px;border-radius:14px;border:1px solid var(--ln);background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.cc .cc-sheets li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px}
+.cc .cc-sheets a{color:#1B2A6B;font-size:13.5px;font-weight:600;text-decoration:none;padding:6px 8px;border-radius:8px}.cc .cc-sheets a:hover{background:#EEF1FA}
+.cc .cc-sheets a.x{font-size:12px;font-weight:600;color:#EC174F;white-space:nowrap}
+.cc:not(.lt) .cc-sheets ul{background:#16235A}.cc:not(.lt) .cc-sheets a{color:#fff}.cc:not(.lt) .cc-sheets a:hover{background:rgba(255,255,255,.1)}.cc:not(.lt) .cc-sheets a.x{color:#FF7096}
+.cc .cc-dnote{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:600;line-height:1.4}
+.cc .cc-dnote.w{background:#FFF4D6;color:#6B4A00}.cc .cc-dnote.r{background:#FFE3EA;color:#8A0B30}
+#detail{scroll-margin-top:140px}
 </style><style>:root{--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
 html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#dash-root{max-width:1320px;margin:0 auto;padding:10px}
 .cc-tb[data-tab="reports-tab"],#reports-tab{display:none!important}.dash-skeleton{opacity:.5}</style>
@@ -552,7 +562,7 @@ html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#da
    <option value="">All floors</option><option value="100">Floor 100</option><option value="200">Floor 200</option><option value="300">Floor 300</option><option value="400">Floor 400</option><option value="Other">Other</option>
   </select>
   <select id="cc-sup" class="dash-select" data-draw="supsel" aria-label="Supervisor" data-source="logs" style="min-width:190px"></select>
-  <input id="cc-q" class="cc-search" type="search" placeholder="Search stand…" aria-label="Search stand or supervisor">
+  <input id="cc-q" class="cc-search" type="search" placeholder="Search stand…" aria-label="Search stand or supervisor"><details class="cc-sheets"><summary>📊 Sheets</summary><ul><li><a href="https://docs.google.com/spreadsheets/d/12aKGPvg5yi6h2SCzonGLwyAi-OFqriRMKkwSCq5Pexk/edit" target="_blank" rel="noopener">Temp logs (supervisors)</a><a class="x" href="https://docs.google.com/spreadsheets/d/12aKGPvg5yi6h2SCzonGLwyAi-OFqriRMKkwSCq5Pexk/export?format=xlsx" target="_blank" rel="noopener" aria-label="Download Temp logs (supervisors) as Excel">⬇ Excel</a></li><li><a href="https://docs.google.com/spreadsheets/d/15637Z_g6mvR17pmf7c6vCv6LkleEAoRyfFlmwRXokLQ/edit" target="_blank" rel="noopener">Team walk</a><a class="x" href="https://docs.google.com/spreadsheets/d/15637Z_g6mvR17pmf7c6vCv6LkleEAoRyfFlmwRXokLQ/export?format=xlsx" target="_blank" rel="noopener" aria-label="Download Team walk as Excel">⬇ Excel</a></li><li><a href="https://docs.google.com/spreadsheets/d/1DbHxJ__2g71556nwGKeWDMglKst43Y3dxP4hW33U-GY/edit" target="_blank" rel="noopener">Close-outs</a><a class="x" href="https://docs.google.com/spreadsheets/d/1DbHxJ__2g71556nwGKeWDMglKst43Y3dxP4hW33U-GY/export?format=xlsx" target="_blank" rel="noopener" aria-label="Download Close-outs as Excel">⬇ Excel</a></li></ul></details>
  </div>
 
  <div class="cc-detail" id="detail" data-draw="detail" data-source="logs"></div>
@@ -1109,7 +1119,7 @@ dash.draw('kpidetail',(el)=>{const d=L();el.replaceChildren();const k=dash.param
   chips('Logged',yes.map(z=>[z,z+' · '+cnt.get(z)+(cnt.get(z)===1?' log':' logs')]),'on');chips('No log',no.map(z=>[z,z]),'off');return;}
  if(k==='out'){const l=r.filter(x=>+x.out_of_range);hd('Out of range · '+d3.sum(l,x=>+x.out_of_range)+' readings',gname+' · limits: cold >41°F, freezer >0°F, hot <135°F, hand sink <100°F, 3-comp <110°F');rows(l,x=>x.out_detail+(x.logged_by?' · '+CC.nm(x.logged_by):''));return;}
  if(k==='last'){hd('Latest logs',gname+' · last 15');rows(r.slice(0,15),full);return;}});
-window.ccStand=(sn)=>dash.setParams({stand:dash.params().stand===sn?null:sn});
+window.ccStand=(sn)=>{const open=dash.params().stand!==sn;dash.setParams({stand:open?sn:null});if(open)setTimeout(()=>{const e=document.getElementById('detail');if(e&&e.firstChild)e.scrollIntoView({behavior:'smooth',block:'start'});},180);};
 const tsDate=t=>new Date(t);
 dash.draw('alarm',(el)=>{const d=L();el.replaceChildren();if(d.status!=='ok')return;const s=CC.sel(d.data);if(!s.game)return;
  const g=d.data.filter(x=>x.game===s.game);if(!g.length)return;const now=g[0].event_date===ccToday()?new Date():tsDate(g.reduce((a,x)=>x.ts>a?x.ts:a,''));
@@ -1180,6 +1190,7 @@ dash.draw('rank',(ul)=>{const d=L();ul.replaceChildren();if(d.status!=='ok')retu
 dash.draw('detail',(el)=>{const d=L();el.replaceChildren();if(d.status!=='ok')return;const p=dash.params();const real=d.data.filter(x=>x.event_date!=='2026-11-25');
  const gl=[...new Set(real.map(x=>x.event_date))].sort();const close=(k)=>{const b=mk('button','cc-x','✕ Close');b.type='button';b.onclick=()=>dash.setParams({[k]:null});return b;};
  if(p.stand){const r=real.filter(x=>x.stand_no===p.stand||x.stand===p.stand).sort((a,b)=>a.ts<b.ts?1:-1);if(!r.length){el.append(mk('div','cc-empty','No logs for '+p.stand+'.'),close('stand'));return;}
+  {const sg=CC.sel(d.data);if(sg.game){const here=r.filter(x=>x.game===sg.game);if(!here.length)el.append(mk('div','cc-dnote w','⏳ No temps logged at '+sg.game+' yet. Last log: '+CC.day(r[0].event_date)+' · '+r[0].time+'.'));else{const bad=here.filter(x=>+x.out_of_range);if(bad.length)el.append(mk('div','cc-dnote r','⚠️ Out of range at this event: '+bad.map(x=>x.time+' · '+(x.out_detail||'reading past the limit')+(x.logged_by?' ('+x.logged_by+')':'')).join(' | ')));}}}
   const played=new Set(r.map(x=>x.event_date));const first=d3.min(r,x=>x.event_date);const possible=gl.filter(g=>g>=first);
   const hd=mk('div','cc-dh');const t=mk('div');t.append(mk('h3',null,'Stand '+p.stand),mk('small',null,'Floor '+r[0].floor+' · '+[...new Set(r.map(x=>x.stand.replace(/\b[1-4]\d\d[A-Za-z]?\b/,'').trim()).filter(Boolean))].slice(0,3).join(' / ')));hd.append(t,close('stand'));el.append(hd);
   const k=mk('div','cc-dk');[['Events logged',played.size+' / '+possible.length],['Total logs',r.length],['Out of range',r.reduce((a,x)=>a+(+x.out_of_range||0),0),'r'],['Issues',r.filter(x=>ccIssue(x.issues)).length],['Supervisors',new Set(r.map(x=>CC.nm(x.logged_by)).filter(Boolean)).size]].forEach(([l,v,c])=>{const q=mk('div',null,l);q.append(mk('b',c||null,String(v)));k.append(q);});el.append(k);
