@@ -15,7 +15,7 @@ const tkSeed=(s)=>{let jobs=null;try{const r=typeof wkJobs==='function'?wkJobs()
   s.tasks[id]={id,title:j.job,stand:j.stand||j.sn||'',team:j.team||'st',status:'todo',prio:j.team==='mt'||j.team==='ic'?3:2,due:'',note:j.what||'',src:j.src||'',ev,auto:true,created:Date.now()};s.auto[k]=id;added=true;});
  return added;};
 const tkHist=(t,txt)=>{t.hist=t.hist||[];t.hist.push({at:Date.now(),txt});};
-const tkMove=(id,st)=>{const s=tkLoad();if(!s.tasks[id])return;tkHist(s.tasks[id],'Moved to '+((TK_COLS.find(c=>c[0]===st)||['',st])[1]));s.tasks[id].status=st;s.tasks[id].doneAt=st==='done'?Date.now():null;tkSave(s);tkRefresh();};
+const tkMove=(id,st)=>{const s=tkLoad();if(!s.tasks[id])return;tkHist(s.tasks[id],'Moved to '+((TK_COLS.find(c=>c[0]===st)||['',st])[1]));const _prev=s.tasks[id].status;s.tasks[id].status=st;s.tasks[id].doneAt=st==='done'?Date.now():null;tkSave(s);tkRefresh();if(window.xToast&&_prev!==st)xToast('Task #'+id+' moved to '+((TK_COLS.find(c=>c[0]===st)||['',st])[1]),'ok',()=>{const s2=tkLoad();if(s2.tasks[id]){s2.tasks[id].status=_prev;s2.tasks[id].doneAt=null;tkSave(s2);tkRefresh();}});};
 const tkPatch=(id,o)=>{const s=tkLoad();if(!s.tasks[id])return;if(!o.__q)tkHist(s.tasks[id],'Edited');delete o.__q;Object.assign(s.tasks[id],o);tkSave(s);tkRefresh();};
 const tkDel=(id)=>{const s=tkLoad();delete s.tasks[id];tkSave(s);dash.setParams({tko:null});tkRefresh();};
 const tkNew=(o)=>{const s=tkLoad();s.seq+=1;const id=s.seq;s.tasks[id]=Object.assign({id,title:'',stand:'',team:'st',status:'todo',prio:2,due:'',note:'',src:'Manual',ev:'',auto:false,created:Date.now()},o,{id});tkSave(s);tkRefresh();return id;};
