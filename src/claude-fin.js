@@ -20,12 +20,22 @@ const tkDel=(id)=>{const s=tkLoad();delete s.tasks[id];tkSave(s);dash.setParams(
 const tkNew=(o)=>{const s=tkLoad();s.seq+=1;const id=s.seq;s.tasks[id]=Object.assign({id,title:'',stand:'',team:'st',status:'todo',prio:2,due:'',note:'',src:'Manual',ev:'',auto:false,created:Date.now()},o,{id});tkSave(s);tkRefresh();return id;};
 const tkTeamPill=(t)=>{const m=TK_TEAM[t]||['Other','#5C6784'];const p=mk('span','tk-lb',m[0]);p.style.background=m[1];return p;};
 const tkDue=(t)=>{if(!t.due)return null;const over=t.status!=='done'&&t.due<tkToday();const e=mk('span','tk-due'+(over?' over':''),'📅 '+tkDay(t.due));e.title=over?'Overdue':'Due date';return e;};
+const TK_JUNK=/^(no issues?|no issue|none|n\/?a|na|good|ok|okay|fine|everything (is )?(good|fine|ok|working)|all good|working( fine| good| very good)?|it.?s working.*|temperature taken.*)$/i;
+const tkDetail=(t)=>{const n=String(t.note||'');const st=t.stand||'this stand';
+ if(/^Out of range:/i.test(n)){const what=n.replace(/^Out of range:\s*/i,'');return {title:'Hot holding below 135°F at '+st,why:'Supervisor logged '+what+'. Hot food must stay at 135°F or above.',steps:['Take the temperature of that product now.','If it has been below 135°F less than 2 hours: reheat to 165°F, then hold at 135°F or above.','If it has been below 135°F more than 2 hours, or you do not know: throw it out.','Check the warmer or hot box setting; if it is not holding heat, open a work order.','Log the new temperature in the HACCP form.']};}
+ const rep=n.replace(/^Reported:\s*/i,'').trim();
+ const m=String(t.title||'').match(/^Work order: check the (.+?) \(/i);
+ if(m){const eq=m[1];const fz=/freezer/i.test(eq);const lim=fz?'0°F or below':'41°F or below';return {title:'Check the '+eq+' at '+st,why:'Supervisor flagged the '+eq+' as an issue in the temp log.',steps:['Check the thermometer inside the '+eq+': it must read '+lim+'.','Check that the door closes all the way and the gasket seals.','If it is not holding temperature: move the food to a unit that works and send a work order to maintenance.','If it is working fine: write down the reading and mark this task done.']};}
+ return {title:'Ask the supervisor what “'+rep+'” means at '+st,why:'Supervisor wrote “'+rep+'” in the issues box, but it does not say which equipment or what is wrong.',steps:['Ask the supervisor at '+st+' what they meant.','If it is broken equipment: create a work order for maintenance.','If it is nothing: mark this task done.']};};
+const tkFix=(s)=>{let ch=false;Object.values(s.tasks).forEach(t=>{if(!t.auto||t.v===2)return;const rep=String(t.note||'').replace(/^Reported:\s*/i,'').trim();
+  if(/^Reported:/i.test(t.note||'')&&(!rep||TK_JUNK.test(rep))){delete s.tasks[t.id];ch=true;return;}
+  const d=tkDetail(t);if(/^Out of range:/i.test(t.note||''))t.prio=3;t.title=d.title;t.why=d.why;t.steps=d.steps;t.note=d.why+'\n\nWhat to do:\n'+d.steps.map((x,i)=>(i+1)+'. '+x).join('\n');t.v=2;ch=true;});return ch;};
 const TK_FL={'100':['Floor 100','f1'],'200':['Floor 200','f2'],'300':['Floor 300','f3']};
 const tkFloor=(t)=>{const m=String(t.stand||'').match(/\b([123])\d\d[A-Za-z]?\b/);return m?m[1]+'00':'';};
 const tkFloorPill=(f)=>{const v=TK_FL[f];return v?mk('span','tk-fp '+v[1],v[0]):mk('span','tk-fp f0','No floor');};
 const tkCard=(t)=>{const _f=tkFloor(t);const c=mk('div','tk-card '+((TK_FL[_f]||['','f0'])[1])+(t.status==='done'?' is-done':''));c.tabIndex=0;c.setAttribute('role','button');c.dataset.id=t.id;
  const top=mk('div','tk-top');const idl=mk('span','tk-id');const ck=mk('span','tk-ck'+(t.status==='done'?' on':''),t.status==='done'?'✓':'');idl.append(ck,document.createTextNode('#'+t.id));top.append(idl);const du=tkDue(t);if(du)top.append(du);
- c.append(top,mk('h4',null,t.title||'(no title)'));if(t.stand)c.append(mk('div','tk-proj',t.stand));
+ c.append(top,mk('h4',null,t.title||'(no title)'));if(t.stand)c.append(mk('div','tk-proj',t.stand));if(t.why)c.append(mk('div','tk-why',t.why));else if(t.note&&!t.auto)c.append(mk('div','tk-why',String(t.note).split('\n')[0]));if(t.steps&&t.steps.length){const ol=document.createElement('ol');ol.className='tk-steps';t.steps.forEach(x=>{const li=document.createElement('li');li.textContent=x;ol.append(li);});c.append(ol);}
  const ft=mk('div','tk-ft');ft.append(tkFloorPill(_f),tkTeamPill(t.team));const pr=TK_PRIO[t.prio];if(pr&&pr[1])ft.append(mk('span','tk-pr p'+t.prio,pr[1]+' '+pr[0]));if(t.src)ft.append(mk('span','tk-src',t.src));c.append(ft);
  const nav=mk('div','tk-nav');const ix=TK_COLS.findIndex(x=>x[0]===t.status);
  if(ix>0){const b=mk('button','tk-mv','‹ '+TK_COLS[ix-1][1]);b.type='button';b.onclick=(e)=>{e.stopPropagation();tkMove(t.id,TK_COLS[ix-1][0]);};nav.append(b);}
@@ -47,7 +57,7 @@ const tkForm=(t,isNew,onDone)=>{const f=mk('form','tk-form');const row=(lab,el)=
  f.append(bt);f.onsubmit=(e)=>{e.preventDefault();const v=ti.value.trim();if(!v){ti.focus();return;}onDone({title:v,stand:sd.value.trim(),team:tm.value,prio:+pr.value,status:st.value,due:du.value,note:no.value.trim()});};
  setTimeout(()=>{try{ti.focus();}catch(e){}},30);return f;};
 dash.draw('tasks',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el.append(mk('div','cc-empty','Loading…'));return;}
- const p=dash.params();const s=tkLoad();if(tkSeed(s))tkSave(s);const view=p.tkv||'kanban';const team=p.tkt||'';
+ const p=dash.params();const s=tkLoad();const _a=tkSeed(s),_b=tkFix(s);if(_a||_b)tkSave(s);const view=p.tkv||'kanban';const team=p.tkt||'';
  const all=Object.values(s.tasks).sort((a,b)=>(b.prio-a.prio)||(a.id-b.id));const fsel=p.floor||'';const list=all.filter(t=>(!team||t.team===team)&&(!fsel||tkFloor(t)===fsel));
  const bar=mk('div','tk-bar');const vs=mk('div','tk-vs');[['kanban','Kanban'],['list','List']].forEach(([k,l])=>{const b=mk('button','tk-v'+(view===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',view===k?'true':'false');b.onclick=()=>dash.setParams({tkv:k==='kanban'?null:k});vs.append(b);});
  const tf=mk('div','tk-tf');const mkc=(k,l)=>{const b=mk('button','cc-tn'+(team===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',team===k?'true':'false');b.onclick=()=>dash.setParams({tkt:k||null});tf.append(b);};
@@ -63,7 +73,7 @@ dash.draw('tasks',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el
  if(view==='list'){const tb=document.createElement('table');tb.className='tk-list';const hr=tb.createTHead().insertRow();['','#','Task','Stand','Floor','Team','Due','Status'].forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th);});const bd=tb.createTBody();
   list.sort((a,b)=>(a.status==='done')-(b.status==='done')||(b.prio-a.prio)||(a.id-b.id)).forEach(t=>{const r=bd.insertRow();r.className=t.status==='done'?'is-done':'';
    const c0=r.insertCell();const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.status==='done';cb.setAttribute('aria-label','Done: '+t.title);cb.onclick=(e)=>e.stopPropagation();cb.onchange=()=>tkMove(t.id,cb.checked?'done':'todo');c0.append(cb);
-   r.insertCell().textContent='#'+t.id;const c2=r.insertCell();c2.className='tt';c2.textContent=t.title;const pr=TK_PRIO[t.prio];if(pr&&pr[1])c2.append(mk('span','tk-pr p'+t.prio,pr[1]));
+   r.insertCell().textContent='#'+t.id;const c2=r.insertCell();c2.className='tt';c2.textContent=t.title;if(t.why){const w=mk('div','tk-why',t.why);c2.append(w);}const pr=TK_PRIO[t.prio];if(pr&&pr[1])c2.append(mk('span','tk-pr p'+t.prio,pr[1]));
    r.insertCell().textContent=t.stand||'';r.insertCell().append(tkFloorPill(tkFloor(t)));r.insertCell().append(tkTeamPill(t.team));const c5=r.insertCell();const du=tkDue(t);if(du)c5.append(du);r.insertCell().textContent=(TK_COLS.find(c=>c[0]===t.status)||['',''])[1];
    r.tabIndex=0;r.onclick=()=>dash.setParams({tko:String(t.id)});r.onkeydown=(e)=>{if(e.key==='Enter')dash.setParams({tko:String(t.id)});};});
   const w=mk('div','tk-lw');w.append(tb);el.append(w);return;}
