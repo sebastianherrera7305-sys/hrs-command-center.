@@ -118,6 +118,18 @@ dash.draw('xspark',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok')re
  const p=document.createElementNS(ns,'polyline');p.setAttribute('points',pts.map(q=>q.join(',')).join(' '));p.setAttribute('pathLength','100');svg.append(p);const lp=pts[pts.length-1];const c=document.createElementNS(ns,'circle');c.setAttribute('cx',lp[0]);c.setAttribute('cy',lp[1]);c.setAttribute('r','3');svg.append(c);el.append(svg);
  el.title='Last '+v.length+' events';});
 
+/* animated KPI cards */
+dash.draw('xkpi',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el.append(mk('div','cc-empty','Loading…'));return;}
+ const s=CC.sel(d.data);const games=CC.games(d.data).filter(g=>g[1]!=='2026-11-25');let g=s.game||(games.length?games[games.length-1][0]:'');const gi=games.findIndex(x=>x[0]===g);const prev=gi>0?games[gi-1]:null;
+ const stat=(gm)=>{const r=d.data.filter(x=>x.game===gm&&(!s.floor||x.floor===s.floor));const date=CC.dateOf(gm,d.data);let co=0;try{const c=CO();if(c.status==='ok')co=new Set(c.data.filter(x=>x.event_date===date&&(!s.floor||x.floor===s.floor)).map(x=>x.stand_no||x.stand)).size;}catch(e){}return {st:new Set(r.map(x=>x.stand_no).filter(Boolean)).size,logs:r.length,oor:r.filter(x=>+x.out_of_range).length,co};};
+ const a=stat(g),b=prev?stat(prev[0]):null;const series=k=>games.slice(Math.max(0,gi-7),gi+1).map(x=>stat(x[0])[k]);
+ const row=mk('div','x-kpis');
+ [['st','Stands logged',false],['logs','Temp logs',false],['oor','Out of range',true],['co','Close-outs',false]].forEach(([k,l,lowGood])=>{const c=mk('div','x-kc');c.dataset.k=k;c.append(mk('div','x-kl',l));const n=mk('div','x-kn');n.style.setProperty('--x-to',a[k]);n.setAttribute('aria-label',String(a[k]));n.dataset.v=a[k];c.append(n);
+  if(b){const df=a[k]-b[k];const good=lowGood?df<=0:df>=0;c.append(mk('div','x-kd '+(df===0?'eq':good?'up':'dn'),(df>0?'▲ ':df<0?'▼ ':'= ')+Math.abs(df)+' vs '+CC.day(prev[1])));}else c.append(mk('div','x-kd eq','First event'));
+  const v=series(k);if(v.length>1){const W=120,H=30,mx=Math.max(1,...v);const pts=v.map((y,i)=>[+(i*(W/(v.length-1))).toFixed(1),+(H-2-(y/mx)*(H-4)).toFixed(1)]);const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-3 -3 126 36');svg.setAttribute('class','x-ksp');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(ns,'polyline');p.setAttribute('points',pts.map(q=>q.join(',')).join(' '));p.setAttribute('pathLength','100');svg.append(p);const lp=pts[pts.length-1];const dt=document.createElementNS(ns,'circle');dt.setAttribute('cx',lp[0]);dt.setAttribute('cy',lp[1]);dt.setAttribute('r','2.8');svg.append(dt);c.append(svg);}
+  row.append(c);});
+ el.append(row);});
+
 /* bottom nav (phone) */
 const ICON={live:'📡','tasks-tab':'✅',messages:'💬','fin-tab':'💵'};
 dash.draw('xbnav',(el)=>{el.replaceChildren();const cur=curTab();const p=dash.params();const main=[['live','Live'],['tasks-tab','Tasks'],['messages','Messages'],['fin-tab','Finance']];
