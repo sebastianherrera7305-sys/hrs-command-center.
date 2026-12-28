@@ -131,13 +131,14 @@ dash.draw('xkpi',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el.
  el.append(row);});
 
 /* bottom nav (phone) */
-const ICON={live:'📡','tasks-tab':'✅',messages:'💬','fin-tab':'💵'};
+const SV=(d)=>{const ns='http://www.w3.org/2000/svg';const v=document.createElementNS(ns,'svg');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('class','x-svg');v.setAttribute('aria-hidden','true');d.split('|').forEach(p=>{const e=document.createElementNS(ns,'path');e.setAttribute('d',p);v.append(e);});return v;};
+const ICON={live:'M3 12h4l2-6 4 12 2-6h6','tasks-tab':'M9 11l3 3 8-8|M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',messages:'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z','fin-tab':'M12 2v20|M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z|M21 21l-4.3-4.3',more:'M4 6h16|M4 12h16|M4 18h16'};
 dash.draw('xbnav',(el)=>{el.replaceChildren();const cur=curTab();const p=dash.params();const main=[['live','Live'],['tasks-tab','Tasks'],['messages','Messages'],['fin-tab','Finance']];
  let open=0,oor=0;try{const ts=LS.get('hrs-tasks-v1',{tasks:{}});open=Object.values(ts.tasks||{}).filter(t=>t.status!=='done').length;}catch(e){}try{const d=L();if(d.status==='ok'){const s=CC.sel(d.data);oor=d.data.filter(r=>r.game===s.game&&+r.out_of_range).length;}}catch(e){}
  const bar=mk('nav','x-bn');bar.setAttribute('aria-label','Main');
- main.forEach(([id,l])=>{const b=mk('button','x-bi'+(cur===id?' on':''));b.type='button';b.setAttribute('aria-current',cur===id?'page':'false');b.append(mk('span','x-bic',ICON[id]),mk('span','x-bil',l));const n=id==='tasks-tab'?open:id==='live'?oor:0;if(n)b.append(mk('span','x-bb'+(id==='live'?' bad':''),String(n)));b.onclick=()=>go(id);bar.append(b);});
- const sb=mk('button','x-bi');sb.type='button';sb.append(mk('span','x-bic','🔍'),mk('span','x-bil','Search'));sb.onclick=()=>dash.setParams({xk:'1',xnm:null});bar.append(sb);
- const isMain=main.some(m=>m[0]===cur);const mb=mk('button','x-bi'+(!isMain?' on':''));mb.type='button';mb.append(mk('span','x-bic','☰'),mk('span','x-bil','More'));mb.onclick=()=>dash.setParams({xnm:p.xnm?null:'1'});bar.append(mb);
+ main.forEach(([id,l])=>{const b=mk('button','x-bi'+(cur===id?' on':''));b.type='button';b.setAttribute('aria-current',cur===id?'page':'false');const ic=mk('span','x-bic');ic.append(SV(ICON[id]));b.append(ic,mk('span','x-bil',l));const n=id==='tasks-tab'?open:id==='live'?oor:0;if(n)b.append(mk('span','x-bb'+(id==='live'?' bad':''),String(n)));b.onclick=()=>go(id);bar.append(b);});
+ const sb=mk('button','x-bi');sb.type='button';const si=mk('span','x-bic');si.append(SV(ICON.search));sb.append(si,mk('span','x-bil','Search'));sb.onclick=()=>dash.setParams({xk:'1',xnm:null});bar.append(sb);
+ const isMain=main.some(m=>m[0]===cur);const mb=mk('button','x-bi'+(!isMain?' on':''));mb.type='button';const mi=mk('span','x-bic');mi.append(SV(ICON.more));mb.append(mi,mk('span','x-bil','More'));mb.onclick=()=>dash.setParams({xnm:p.xnm?null:'1'});bar.append(mb);
  if(p.xnm){const ov=mk('div','x-sheet-ov');ov.onclick=()=>dash.setParams({xnm:null});const sh=mk('div','x-sheet');sh.append(mk('div','x-grab'),mk('h3',null,'All sections'));const gl=mk('div','x-sgrid');tabs().filter(t=>!main.some(m=>m[0]===t[0])).forEach(([id,l])=>{const b=mk('button','x-sbtn'+(cur===id?' on':''),l);b.type='button';b.onclick=()=>go(id);gl.append(b);});sh.append(gl);el.append(ov,sh);}
  el.append(bar);
 });
