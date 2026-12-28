@@ -594,6 +594,7 @@ body::before{will-change:transform;transform:translateZ(0);backface-visibility:h
 .cc .fn-pt .fn-add{max-width:180px}.cc .fn-pt .fn-add input{width:70px}
 .cc .tk-fl input,.cc .tk-fl select,.cc .tk-fl textarea{min-width:0;width:100%;box-sizing:border-box}.cc .tk-fg>*{min-width:0}
 .cc .tk-vs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cc .tk-vs::-webkit-scrollbar{display:none}.cc .tk-v{white-space:nowrap;flex:0 0 auto}@media(max-width:600px){.cc .tk-bar>.tk-vs{flex:1 1 100%}.cc .tk-bar>.tk-btn.pr{flex:1 1 100%;padding:11px}}
+.cc .tk-fp{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff}.cc .tk-fp.f1{background:#2563EB}.cc .tk-fp.f2{background:#16A34A}.cc .tk-fp.f3{background:#9333EA}.cc .tk-fp.f0{background:#6B7280}.cc .tk-card.f1{border-left:5px solid #2563EB}.cc .tk-card.f2{border-left:5px solid #16A34A}.cc .tk-card.f3{border-left:5px solid #9333EA}.cc .tk-card.f0{border-left:5px solid #9CA3AF}.cc .tk-flr{margin:8px 0 4px}.cc .tk-fb.f1{border-color:#2563EB}.cc .tk-fb.f2{border-color:#16A34A}.cc .tk-fb.f3{border-color:#9333EA}.cc .tk-fb.f1.on{background:#2563EB;color:#fff}.cc .tk-fb.f2.on{background:#16A34A;color:#fff}.cc .tk-fb.f3.on{background:#9333EA;color:#fff}
 </style><style>:root{--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
 html{background:#0F1B4A}body{margin:0;font-family:var(--font-anthropic-sans)}#dash-root{max-width:1320px;margin:0 auto;padding:10px}
 .cc-tb[data-tab="reports-tab"],#reports-tab{display:none!important}.dash-skeleton{opacity:.5}</style>
@@ -1247,10 +1248,13 @@ const tkDel=(id)=>{const s=tkLoad();delete s.tasks[id];tkSave(s);dash.setParams(
 const tkNew=(o)=>{const s=tkLoad();s.seq+=1;const id=s.seq;s.tasks[id]=Object.assign({id,title:'',stand:'',team:'st',status:'todo',prio:2,due:'',note:'',src:'Manual',ev:'',auto:false,created:Date.now()},o,{id});tkSave(s);tkRefresh();return id;};
 const tkTeamPill=(t)=>{const m=TK_TEAM[t]||['Other','#5C6784'];const p=mk('span','tk-lb',m[0]);p.style.background=m[1];return p;};
 const tkDue=(t)=>{if(!t.due)return null;const over=t.status!=='done'&&t.due<tkToday();const e=mk('span','tk-due'+(over?' over':''),'📅 '+tkDay(t.due));e.title=over?'Overdue':'Due date';return e;};
-const tkCard=(t)=>{const c=mk('div','tk-card'+(t.status==='done'?' is-done':''));c.tabIndex=0;c.setAttribute('role','button');c.dataset.id=t.id;
+const TK_FL={'100':['Floor 100','f1'],'200':['Floor 200','f2'],'300':['Floor 300','f3']};
+const tkFloor=(t)=>{const m=String(t.stand||'').match(/\b([123])\d\d[A-Za-z]?\b/);return m?m[1]+'00':'';};
+const tkFloorPill=(f)=>{const v=TK_FL[f];return v?mk('span','tk-fp '+v[1],v[0]):mk('span','tk-fp f0','No floor');};
+const tkCard=(t)=>{const _f=tkFloor(t);const c=mk('div','tk-card '+((TK_FL[_f]||['','f0'])[1])+(t.status==='done'?' is-done':''));c.tabIndex=0;c.setAttribute('role','button');c.dataset.id=t.id;
  const top=mk('div','tk-top');const idl=mk('span','tk-id');const ck=mk('span','tk-ck'+(t.status==='done'?' on':''),t.status==='done'?'✓':'');idl.append(ck,document.createTextNode('#'+t.id));top.append(idl);const du=tkDue(t);if(du)top.append(du);
  c.append(top,mk('h4',null,t.title||'(no title)'));if(t.stand)c.append(mk('div','tk-proj',t.stand));
- const ft=mk('div','tk-ft');ft.append(tkTeamPill(t.team));const pr=TK_PRIO[t.prio];if(pr&&pr[1])ft.append(mk('span','tk-pr p'+t.prio,pr[1]+' '+pr[0]));if(t.src)ft.append(mk('span','tk-src',t.src));c.append(ft);
+ const ft=mk('div','tk-ft');ft.append(tkFloorPill(_f),tkTeamPill(t.team));const pr=TK_PRIO[t.prio];if(pr&&pr[1])ft.append(mk('span','tk-pr p'+t.prio,pr[1]+' '+pr[0]));if(t.src)ft.append(mk('span','tk-src',t.src));c.append(ft);
  const nav=mk('div','tk-nav');const ix=TK_COLS.findIndex(x=>x[0]===t.status);
  if(ix>0){const b=mk('button','tk-mv','‹ '+TK_COLS[ix-1][1]);b.type='button';b.onclick=(e)=>{e.stopPropagation();tkMove(t.id,TK_COLS[ix-1][0]);};nav.append(b);}
  if(ix<TK_COLS.length-1){const b=mk('button','tk-mv nx',TK_COLS[ix+1][1]+' ›');b.type='button';b.onclick=(e)=>{e.stopPropagation();tkMove(t.id,TK_COLS[ix+1][0]);};nav.append(b);}
@@ -1272,21 +1276,23 @@ const tkForm=(t,isNew,onDone)=>{const f=mk('form','tk-form');const row=(lab,el)=
  setTimeout(()=>{try{ti.focus();}catch(e){}},30);return f;};
 dash.draw('tasks',(el)=>{el.replaceChildren();const d=L();if(d.status!=='ok'){el.append(mk('div','cc-empty','Loading…'));return;}
  const p=dash.params();const s=tkLoad();if(tkSeed(s))tkSave(s);const view=p.tkv||'kanban';const team=p.tkt||'';
- const all=Object.values(s.tasks).sort((a,b)=>(b.prio-a.prio)||(a.id-b.id));const list=all.filter(t=>!team||t.team===team);
+ const all=Object.values(s.tasks).sort((a,b)=>(b.prio-a.prio)||(a.id-b.id));const fsel=p.floor||'';const list=all.filter(t=>(!team||t.team===team)&&(!fsel||tkFloor(t)===fsel));
  const bar=mk('div','tk-bar');const vs=mk('div','tk-vs');[['kanban','Kanban'],['list','List']].forEach(([k,l])=>{const b=mk('button','tk-v'+(view===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',view===k?'true':'false');b.onclick=()=>dash.setParams({tkv:k==='kanban'?null:k});vs.append(b);});
  const tf=mk('div','tk-tf');const mkc=(k,l)=>{const b=mk('button','cc-tn'+(team===k?' on':''),l);b.type='button';b.setAttribute('aria-pressed',team===k?'true':'false');b.onclick=()=>dash.setParams({tkt:k||null});tf.append(b);};
  mkc('','All · '+all.filter(t=>t.status!=='done').length+' open');Object.entries(TK_TEAM).forEach(([k,v])=>{const n=all.filter(t=>t.team===k&&t.status!=='done').length;if(n||team===k)mkc(k,v[0]+' · '+n);});
  const nb=mk('button','tk-btn pr','+ New task');nb.type='button';nb.onclick=()=>dash.setParams({tko:'new',tks:'todo'});bar.append(vs,tf,nb);el.append(bar);
+ {const fr=mk('div','tk-tf tk-flr');const mkf=(k,l,cls)=>{const n=all.filter(t=>t.status!=='done'&&(!team||t.team===team)&&(!k||tkFloor(t)===k)).length;const b=mk('button','cc-tn tk-fb '+cls+(fsel===k?' on':''),l+' · '+n);b.type='button';b.setAttribute('aria-pressed',fsel===k?'true':'false');b.onclick=()=>dash.setParams({floor:k||null});fr.append(b);};mkf('','All floors','f0');mkf('100','Floor 100','f1');mkf('200','Floor 200','f2');mkf('300','Floor 300','f3');el.append(fr);}
  el.append(mk('p','tk-note','Jobs from the close-outs and the issues reported in the temp logs show up here by themselves. Tasks are saved on this device.'));
  if(p.tko){const isNew=p.tko==='new';const t=isNew?{status:p.tks||'todo',team:team||'st',prio:2}:s.tasks[p.tko];
   if(t){const m=mk('div','tk-modal');const h=mk('div','tk-mh');h.append(mk('h3',null,isNew?'New task':'Task #'+t.id+(t.auto&&t.ev?' · '+t.ev:'')));const x=mk('button','cc-x','✕ Close');x.type='button';x.onclick=()=>dash.setParams({tko:null,tks:null});h.append(x);m.append(h);
    m.append(tkForm(t,isNew,(o)=>{if(!o){dash.setParams({tko:null,tks:null});return;}if(isNew){tkNew(o);dash.setParams({tko:null,tks:null});}else{tkPatch(t.id,o);dash.setParams({tko:null});}}));el.append(m);}}
+ if(all.length&&!list.length){el.append(mk('div','cc-empty','No tasks for this floor yet.'));return;}
  if(!all.length){el.append(mk('div','cc-empty','No tasks yet. Use “+ New task”, or pick an event with close-outs or reported issues.'));return;}
- if(view==='list'){const tb=document.createElement('table');tb.className='tk-list';const hr=tb.createTHead().insertRow();['','#','Task','Stand','Team','Due','Status'].forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th);});const bd=tb.createTBody();
+ if(view==='list'){const tb=document.createElement('table');tb.className='tk-list';const hr=tb.createTHead().insertRow();['','#','Task','Stand','Floor','Team','Due','Status'].forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th);});const bd=tb.createTBody();
   list.sort((a,b)=>(a.status==='done')-(b.status==='done')||(b.prio-a.prio)||(a.id-b.id)).forEach(t=>{const r=bd.insertRow();r.className=t.status==='done'?'is-done':'';
    const c0=r.insertCell();const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.status==='done';cb.setAttribute('aria-label','Done: '+t.title);cb.onclick=(e)=>e.stopPropagation();cb.onchange=()=>tkMove(t.id,cb.checked?'done':'todo');c0.append(cb);
    r.insertCell().textContent='#'+t.id;const c2=r.insertCell();c2.className='tt';c2.textContent=t.title;const pr=TK_PRIO[t.prio];if(pr&&pr[1])c2.append(mk('span','tk-pr p'+t.prio,pr[1]));
-   r.insertCell().textContent=t.stand||'';r.insertCell().append(tkTeamPill(t.team));const c5=r.insertCell();const du=tkDue(t);if(du)c5.append(du);r.insertCell().textContent=(TK_COLS.find(c=>c[0]===t.status)||['',''])[1];
+   r.insertCell().textContent=t.stand||'';r.insertCell().append(tkFloorPill(tkFloor(t)));r.insertCell().append(tkTeamPill(t.team));const c5=r.insertCell();const du=tkDue(t);if(du)c5.append(du);r.insertCell().textContent=(TK_COLS.find(c=>c[0]===t.status)||['',''])[1];
    r.tabIndex=0;r.onclick=()=>dash.setParams({tko:String(t.id)});r.onkeydown=(e)=>{if(e.key==='Enter')dash.setParams({tko:String(t.id)});};});
   const w=mk('div','tk-lw');w.append(tb);el.append(w);return;}
  const board=mk('div','tk-board');TK_COLS.forEach(([k,l])=>{const col=mk('div','tk-col');col.dataset.st=k;const items=list.filter(t=>t.status===k);if(k==='done')items.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
